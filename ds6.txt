@@ -1,0 +1,134 @@
+RingAlgorithm.java
+import java.util.Scanner;
+
+public class RingAlgorithm {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+
+        int n = sc.nextInt();
+
+        int[] process = new int[n];
+
+        boolean[] active = new boolean[n];
+
+        for (int i = 0; i < n; i++) {
+
+            process[i] = i + 1;
+
+            active[i] = true;
+        }
+
+        int coordinator = n;
+
+        System.out.println("Initial Coordinator is Process "
+                + coordinator);
+
+        while (true) {
+
+            System.out.println("\n1. Down Process");
+            System.out.println("2. Start Election");
+            System.out.println("3. Exit");
+
+            System.out.print("Enter choice: ");
+
+            int choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+
+                    System.out.print("Enter process to DOWN: ");
+
+                    int down = sc.nextInt();
+
+                    active[down - 1] = false;
+
+                    System.out.println("Process "
+                            + down
+                            + " is DOWN");
+
+                    if (down == coordinator) {
+
+                        System.out.println("Coordinator failed!");
+                    }
+
+                    break;
+
+                case 2:
+
+                    System.out.print("Enter initiator process: ");
+
+                    int initiator = sc.nextInt();
+
+                    System.out.println("\nElection Message Passing:");
+
+                    int maxId = initiator;
+
+                    int i = initiator;
+
+                    do {
+
+                        if (active[i - 1]) {
+
+                            System.out.println("Process "
+                                    + i
+                                    + " passes message");
+
+                            if (i > maxId) {
+
+                                maxId = i;
+                            }
+                        }
+
+                        i = (i % n) + 1;
+
+                    } while (i != initiator);
+
+                    coordinator = maxId;
+
+                    System.out.println("\nNew Coordinator is Process "
+                            + coordinator);
+
+                    break;
+
+                case 3:
+
+                    System.exit(0);
+
+                default:
+
+                    System.out.println("Invalid Choice");
+            }
+        }
+    }
+}
+
+
+Enter number of processes: 5
+
+Initial Coordinator is Process 5
+
+1. Down Process
+2. Start Election
+3. Exit
+
+Enter choice: 1
+Enter process to DOWN: 5
+
+Coordinator failed!
+
+Enter choice: 2
+Enter initiator process: 2
+
+Election Message Passing:
+
+Process 2 passes message
+Process 3 passes message
+Process 4 passes message
+Process 1 passes message
+
+New Coordinator is Process 4

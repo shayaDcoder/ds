@@ -1,0 +1,70 @@
+CalculatorApp.idl:
+module CalculatorApp {
+interface Calculator{
+float add(in float a, in float b);
+float subtract(in float a, in float b);
+float multiply(in float a, in float b);
+float divide(in float a, in float b);
+};
+};
+
+CalculatorClient.java:
+import CalculatorApp.*;
+import org.omg.CosNaming.*;
+import org.omg.CORBA.*;
+public class CalculatorClient {
+public static void main(String[] args) {
+try {
+// Create and initialize the ORB
+ORB orb = ORB.init(args, null);
+// Get the root naming context
+org.omg.CORBA.Object objRef = orb.resolve_initial_references("NameService");
+NamingContextExt ncRef = NamingContextExtHelper.narrow(objRef);
+// Resolve the object reference in naming
+String name = "Calculator";
+Calculator calculator = CalculatorHelper.narrow(ncRef.resolve_str(name));
+// Perform operations
+float a = 10, b = 5;
+System.out.println("Addition: " + a + " + " + b + " = " + calculator.add(a, b));
+System.out.println("Subtraction: " + a + " -" + b + " = " + calculator.subtract(a, b));
+System.out.println("Multiplication: " + a + " *" + b + " = " + calculator.multiply(a, b));
+System.out.println("Division: " + a + " / " + b + " = " + calculator.divide(a, b));
+} catch (Exception e) {
+System.err.println("Error: " + e);
+e.printStackTrace(System.out);
+}
+}
+}
+CalculatorServer.java:
+import CalculatorApp.*;
+import org.omg.CosNaming.*;
+import org.omg.CORBA.*;
+import org.omg.PortableServer.*;
+class CalculatorImpl extends CalculatorPOA {
+public float add(float a, float b) {return a + b; }
+public float subtract(float a, float b) { return a - b; }
+public float multiply(float a, float b) { return a * b; }
+public float divide(float a, float b) {
+if(b == 0) throw new ArithmeticException("Division by zero");
+return a / b;
+}}
+public class CalculatorServer {
+public static void main(String args[]){
+try {
+ORB orb = ORB.init(args, null);
+POA rootpoa = POAHelper.narrow(orb.resolve_initial_references("RootPOA"));
+rootpoa.the_POAManager().activate();
+CalculatorImpl calcImpl = new CalculatorImpl();
+org.omg.CORBA.Object ref = rootpoa.servant_to_reference(calcImpl);
+Calculator href = CalculatorHelper.narrow(ref);
+org.omg.CORBA.Object objRef = orb.resolve_initial_references("NameService");
+NamingContextExt ncRef = NamingContextExtHelper.narrow(objRef);
+String name = "Calculator";
+NameComponent path[] = ncRef.to_name(name);
+ncRef.rebind(path, href);
+System.out.println("CalculatorServer ready and waiting...");
+orb.run();
+} catch (Exception e){
+e.printStackTrace();
+}
+}}
